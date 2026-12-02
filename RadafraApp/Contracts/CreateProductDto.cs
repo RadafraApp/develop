@@ -12,19 +12,15 @@ namespace RadafraApp.Contracts
         [Range(0, 1_000_000)]
         public decimal StartingPrice { get; set; }
 
-        [Required]
         [MaxLength(200)]
         public string Publisher { get; set; } = string.Empty;
 
-        [Required]
         [MaxLength(200)]
         public string Collection { get; set; } = string.Empty;
 
-        [Required]
         [MaxLength(200)]
         public string Equipo { get; set; } = string.Empty;
 
-        [Required]
         [MaxLength(200)]
         public string TipoCromo { get; set; } = string.Empty;
 
