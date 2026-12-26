@@ -1,0 +1,176 @@
+<section class="csv-review">
+  <a class="back-link" routerLink="/admin">← Volver a administración</a>
+
+  @if (preview(); as data) {
+    <header class="page-head">
+      <div>
+        <h1>Vista previa del CSV</h1>
+        <p class="subtitle">{{ data.fileName }} · {{ data.rows.length }} filas · {{ data.headers.length }} campos</p>
+      </div>
+      <div class="file-actions">
+        <input
+          #csvFileInput
+          class="visually-hidden"
+          type="file"
+          accept=".csv,text/csv"
+          [disabled]="isImporting()"
+          aria-label="Seleccionar otro archivo CSV"
+          (change)="onCsvSelected($event)"
+        />
+        <button class="file-button" type="button" [disabled]="isImporting()" (click)="csvFileInput.click()">
+          Subir CSV
+        </button>
+
+        <input
+          #imagesInput
+          class="visually-hidden"
+          type="file"
+          accept="image/*"
+          multiple
+          [disabled]="isImporting()"
+          aria-label="Seleccionar imágenes de productos"
+          (change)="onImagesSelected($event)"
+        />
+        <button class="file-button" type="button" [disabled]="isImporting()" (click)="imagesInput.click()">
+          Subir imágenes
+        </button>
+      </div>
+    </header>
+
+    @if (csvError(); as error) {
+      <p class="csv-error" role="alert">{{ error }}</p>
+    }
+
+    <div class="upload-summary" aria-live="polite">
+      <span>{{ images().length }} imagen(es) seleccionada(s)</span>
+      @if (imageColumnIndex() >= 0) {
+        <span>{{ matchingImageCount() }} coincidencia(s) · {{ pendingImageCount() }} pendiente(s)</span>
+      } @else {
+        <span>El CSV no incluye una columna image para relacionar las imágenes.</span>
+      }
+    </div>
+
+    @if (images().length > 0) {
+      <details class="selected-files">
+        <summary>Ver archivos seleccionados</summary>
+        <ul>
+          @for (image of images(); track $index) {
+            <li>{{ image.name }}</li>
+          }
+        </ul>
+      </details>
+    }
+
+    <div class="import-actions">
+      <button
+        class="import-button"
+        type="button"
+        [disabled]="isImporting() || data.rows.length === 0 || importedRows().size === data.rows.length"
+        (click)="importProducts()"
+      >
+        {{ isImporting() ? 'Subiendo productos…' : 'Subir productos a la subasta' }}
+      </button>
+      @if (isImporting()) {
+        <span role="status">Procesadas {{ importProgress() }} de {{ data.rows.length }} filas…</span>
+      }
+    </div>
+
+    @if (importMessage(); as message) {
+      <p class="import-message" role="status">{{ message }}</p>
+    }
+
+    @if (validationErrors().length > 0) {
+      <section class="import-errors" aria-label="Errores de validación">
+        <h2>Corrige el CSV antes de subirlo</h2>
+        <ul>
+          @for (error of validationErrors(); track $index) {
+            <li>Fila {{ error.row }}: {{ error.message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (importErrors().length > 0) {
+      <section class="import-errors" aria-label="Errores al crear productos">
+        <h2>Filas que no se pudieron subir</h2>
+        <ul>
+          @for (error of importErrors(); track $index) {
+            <li>Fila {{ error.row }}: {{ error.message }}</li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (data.inconsistentRows > 0) {
+      <p class="csv-warning" role="status">
+        {{ data.inconsistentRows }} fila(s) tienen un número de campos distinto al encabezado.
+        Se muestran todas las columnas encontradas.
+      </p>
+    }
+
+    @if (data.rows.length === 0) {
+      <p class="empty-state">El archivo solo contiene encabezados; no hay filas para mostrar.</p>
+    } @else {
+      <div class="table-wrap" tabindex="0" aria-label="Tabla completa de datos CSV">
+        <table>
+          <thead>
+            <tr>
+              @for (header of data.headers; track $index) {
+                <th scope="col">{{ header || 'Campo ' + ($index + 1) }}</th>
+              }
+              <th scope="col">Estado de imagen</th>
+              <th scope="col">Importación</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of visibleRows(); track $index) {
+              <tr>
+                @for (header of data.headers; track $index; let column = $index) {
+                  <td>{{ row[column] || '' }}</td>
+                }
+                <td>{{ imageStatus(row) }}</td>
+                <td>{{ importStatus((page() - 1) * pageSize() + $index) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <div class="page-size">
+          <label for="pageSize">Filas por página</label>
+          <select id="pageSize" [value]="pageSize()" (change)="changePageSize($event)">
+            @for (size of pageSizeOptions; track size) {
+              <option [value]="size">{{ size }}</option>
+            }
+          </select>
+          <span class="range">{{ firstVisibleRow() }}–{{ lastVisibleRow() }} de {{ data.rows.length }}</span>
+        </div>
+
+        <div class="page-controls" aria-label="Paginación">
+          <button type="button" [disabled]="page() <= 1" (click)="goToPage(page() - 1)">
+            Anterior
+          </button>
+          <span>Página {{ page() }} de {{ totalPages() }}</span>
+          <button
+            type="button"
+            [disabled]="page() >= totalPages()"
+            (click)="goToPage(page() + 1)"
+          >
+            Siguiente
+          </button>
+        </div>
+      </footer>
+    }
+
+    <p class="csv-note">
+      Al pulsar «Subir productos a la subasta», cada fila validada se guardará con su imagen asociada.
+    </p>
+  } @else {
+    <div class="empty-state">
+      <h1>No hay un CSV cargado</h1>
+      <p>Vuelve a Administración y selecciona un archivo CSV para ver su tabla.</p>
+      <a class="back-button" routerLink="/admin">Ir a administración</a>
+    </div>
+  }
+</section>

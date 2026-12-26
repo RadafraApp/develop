@@ -7,6 +7,22 @@
   flex-wrap: wrap;
 }
 
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 .admin-head h1 {
   margin: 0;
   font-size: 1.75rem;
@@ -16,6 +32,16 @@
 .subtitle {
   margin: 0.25rem 0 0;
   color: #6b7280;
+}
+
+.csv-template-hint {
+  margin: -1rem 0 1.25rem;
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+.csv-template-hint code {
+  color: #374151;
 }
 
 .btn-primary {
@@ -38,16 +64,61 @@
   background: #4338ca;
 }
 
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-secondary:hover {
+  background: #f3f4f6;
+}
+
+.csv-message {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+}
+
+.csv-error {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
 @media (max-width: 640px) {
   .admin-head {
     margin-bottom: 1.25rem;
+  }
+
+  .csv-template-hint {
+    margin-top: -0.75rem;
   }
 
   .admin-head h1 {
     font-size: 1.4rem;
   }
 
-  .btn-primary {
+  .admin-actions {
     width: 100%;
   }
+
+  .admin-actions .btn-primary,
+  .admin-actions .btn-secondary {
+    width: 100%;
+  }
+
 }

@@ -22,6 +22,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/admin/ended-auctions/ended-auctions.component').then(
             (m) => m.EndedAuctionsComponent,
+        ),
+      },
+      {
+        path: 'csv-preview',
+        loadComponent: () =>
+          import('./features/admin/csv-preview/csv-preview.component').then(
+            (m) => m.CsvPreviewComponent,
           ),
       },
       {

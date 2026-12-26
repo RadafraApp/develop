@@ -4,8 +4,30 @@
       <h1>Administración de productos</h1>
       <p class="subtitle">Gestiona las subastas: edita un producto o añade uno nuevo.</p>
     </div>
-    <a class="btn-primary" routerLink="/admin/products/new">Nuevo producto</a>
+    <div class="admin-actions">
+      <input
+        #csvInput
+        class="visually-hidden"
+        type="file"
+        accept=".csv,text/csv"
+        aria-label="Seleccionar archivo CSV"
+        (change)="onCsvSelected($event)"
+      />
+      <button class="btn-secondary" type="button" (click)="csvInput.click()">Cargar CSV</button>
+      <button class="btn-secondary" type="button" (click)="downloadCsvTemplate()">
+        Descargar plantilla CSV
+      </button>
+      <a class="btn-primary" routerLink="/admin/products/new">Nuevo producto</a>
+    </div>
   </header>
+  <p class="csv-template-hint">
+    La plantilla usa los mismos campos que el formulario. La columna <code>image</code> indica el
+    archivo de imagen, que se debe adjuntar por separado.
+  </p>
+
+  @if (csvError(); as error) {
+    <p class="csv-message csv-error" role="alert">{{ error }}</p>
+  }
 
   <app-product-grid [editable]="true" [hideEnded]="true" (viewBids)="onViewBids($event)" />
 
